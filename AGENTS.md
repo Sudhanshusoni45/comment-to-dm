@@ -8,7 +8,7 @@ You're helping someone run comment-to-dm on their own Instagram account. [docs/s
 2. `npx wrangler whoami`. If they're not logged in, run `npx wrangler login` (it opens their browser; wait for them).
 3. Ask for a worker name (default `comment-to-dm`, lowercase letters, digits and dashes) and an email for data-deletion requests. Then run:
    `SETUP_NAME=<name> SETUP_EMAIL=<email> npm run setup`
-   Without those variables the script asks questions your shell can't answer. It skips the App secret when there's no terminal; that's fine, it's set in step 5.
+   Without those variables the script asks questions your shell can't answer. It skips the App secret when there's no terminal; that's fine, you save it later (see Secrets below), before the login link.
 4. Show them the four values it prints (Redirect URL, Callback URL, Verify token, Privacy policy). They paste these into Meta.
 5. When they give you the **Login URL** from the Meta dashboard (not a secret), run `node bot.mjs login "<Login URL>"` and give them the link it prints. The link works once, for 30 minutes.
 6. Add their first rule with `node bot.mjs POST /api/rules '{"post":"default","keywords":["<word>"],"link":"<url>"}'`. Check things with `node bot.mjs status`, `node bot.mjs posts`, `node bot.mjs help`, and live logs with `npm run logs`.
