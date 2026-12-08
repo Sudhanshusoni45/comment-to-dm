@@ -4,6 +4,22 @@ This takes about 30 minutes, most of it in Meta's developer dashboard. You do it
 
 Meta changes its dashboard often. If a screen looks different from the screenshots here, look for the same words; the steps rarely change, only where the buttons sit.
 
+## Easiest: let your AI agent guide you
+
+Copy this into Claude Code, Codex, Cursor or another coding agent. It runs the terminal parts and walks you through the Meta steps below, one at a time:
+
+```text
+Help me set up comment-to-dm (free Instagram comment-to-DM automation) on my own Instagram account:
+https://github.com/Sudhanshusoni45/comment-to-dm
+
+Clone it, run npm install, then read AGENTS.md and docs/setup.md and follow them.
+Do the terminal steps yourself. Walk me through the Meta dashboard one step at a time
+and wait for me; I'll send screenshots if a screen looks different.
+Never ask me to paste a secret or token into this chat.
+```
+
+Or follow the steps yourself:
+
 ## What you need
 
 - An **Instagram professional account** (Creator or Business). In the Instagram app: Settings → Account type and tools → Switch to professional account.

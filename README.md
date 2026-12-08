@@ -4,6 +4,22 @@ Free, self-hosted Instagram comment automation. Someone comments a keyword on yo
 
 It's the "comment GUIDE and I'll DM it to you" flow that paid tools charge for, running on your own Cloudflare account's free plan. No monthly fee, no contact limits, and nobody else holds your Instagram access.
 
+## Set it up with your AI agent
+
+Using Claude Code, Codex, Cursor or another coding agent? Copy this into it and it will run the setup and guide you through Meta's dashboard:
+
+```text
+Help me set up comment-to-dm (free Instagram comment-to-DM automation) on my own Instagram account:
+https://github.com/Sudhanshusoni45/comment-to-dm
+
+Clone it, run npm install, then read AGENTS.md and docs/setup.md and follow them.
+Do the terminal steps yourself. Walk me through the Meta dashboard one step at a time
+and wait for me; I'll send screenshots if a screen looks different.
+Never ask me to paste a secret or token into this chat.
+```
+
+Prefer doing it yourself? Follow [Setup](#setup) below.
+
 ## How it works
 
 1. Someone comments a keyword, for example **guide**, on your post.
