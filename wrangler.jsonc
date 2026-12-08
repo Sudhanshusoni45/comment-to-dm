@@ -1,0 +1,22 @@
+{
+  // comment-to-dm: Instagram comment → DM, on Cloudflare Workers (free plan). See README.md.
+  // `npm run setup` fills in name, database_id and CONTACT_EMAIL for you.
+  "name": "comment-to-dm",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "comment-to-dm", "database_id": "00000000-0000-0000-0000-000000000000" }
+  ],
+  // every 2 minutes: read new comments and DMs, send what is queued
+  "triggers": { "crons": ["*/2 * * * *"] },
+  "vars": {
+    "GRAPH_VERSION": "v24.0",
+    // how many of your newest posts the 2-minute job reads comments from (plus every post with its own rule)
+    "POLL_RECENT": "3",
+    // shown on the /privacy page as the address for data-deletion requests
+    "CONTACT_EMAIL": ""
+  }
+  // secrets (set by `npm run setup`, or `npx wrangler secret put NAME`): ADMIN_KEY, VERIFY_TOKEN, APP_SECRET
+  // optional: IG_TOKEN (a token pasted by hand instead of logging in), IG_ACCOUNT_ID (pick one account if the token has several)
+}
