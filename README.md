@@ -28,7 +28,7 @@ Why the tap? Instagram only tells an app whether someone follows you after that 
 You need an Instagram professional account, a Meta developer account, a free Cloudflare account and Node.js 20+.
 
 ```sh
-git clone https://github.com/<you>/comment-to-dm.git
+git clone https://github.com/Sudhanshusoni45/comment-to-dm.git
 cd comment-to-dm
 npm install
 npm run setup

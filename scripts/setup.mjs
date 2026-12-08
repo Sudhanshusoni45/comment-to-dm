@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // One-time setup on your Cloudflare account: database, secrets, deploy. Safe to run again (it reuses what exists).
 //   npm install && npm run setup
+// Without questions (CI, scripts): SETUP_NAME=… SETUP_EMAIL=… APP_SECRET=… npm run setup
 import { execFileSync, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -16,9 +17,10 @@ const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
 const wr = (args, opts = {}) => execFileSync(npx, ['wrangler', ...args], { cwd: ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...opts });
 const say = s => console.log(s), step = s => console.log(`\n\x1b[1m${s}\x1b[0m`);
 const rl = createInterface({ input: stdin, output: stdout });
-const ask = async (q, def = '') => (await rl.question(def ? `${q} [${def}]: ` : `${q}: `)).trim() || def;
+const ask = async (q, def = '', env) => process.env[env] ?? ((await rl.question(def ? `${q} [${def}]: ` : `${q}: `)).trim() || def);
 
 async function askHidden(q) {          // reads a secret without echoing it (call after rl.close())
+  if (process.env.APP_SECRET !== undefined || !stdin.isTTY) return (process.env.APP_SECRET || '').trim();
   stdout.write(q);
   return new Promise(res => {
     let s = '';
@@ -50,8 +52,9 @@ try { say(wr(['whoami']).split('\n').find(l => /logged in|associated with/i.test
 catch { say('Opening the browser to log in to Cloudflare…'); spawnSync(npx, ['wrangler', 'login'], { cwd: ROOT, stdio: 'inherit' }); }
 
 step('2/6 Names');
-const name = await ask('Worker name (becomes part of your URL)', field('name') || 'comment-to-dm');
-const email = await ask('Email for data-deletion requests (shown on your privacy page)', field('CONTACT_EMAIL') || '');
+const name = await ask('Worker name (becomes part of your URL)', field('name') || 'comment-to-dm', 'SETUP_NAME');
+const email = await ask('Email for data-deletion requests (shown on your privacy page)', field('CONTACT_EMAIL') || '', 'SETUP_EMAIL');
+if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(name)) throw new Error('the name may use only lowercase letters, digits and dashes');
 setField('name', name); setField('database_name', name); setField('CONTACT_EMAIL', email);
 rl.close();
 

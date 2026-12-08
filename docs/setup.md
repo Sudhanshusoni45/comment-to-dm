@@ -15,7 +15,7 @@ Meta changes its dashboard often. If a screen looks different from the screensho
 ## 1. Put the bot on Cloudflare
 
 ```sh
-git clone https://github.com/<you>/comment-to-dm.git
+git clone https://github.com/Sudhanshusoni45/comment-to-dm.git
 cd comment-to-dm
 npm install
 npm run setup
