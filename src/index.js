@@ -163,11 +163,27 @@ async function maybeRefresh(S) {
 
 // ———————————————————————— rules ————————————————————————
 const kwRe = k => new RegExp(`(^|[^\\p{L}\\p{N}])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}s?($|[^\\p{L}\\p{N}])`, 'iu');
+// Typos: a one-word keyword of 5+ letters also matches a word one slip away (a missing, extra, wrong or swapped
+// letter, e.g. promt, propmt, prompr), and doubled letters count once (promptttt). Exact matches win over typo matches.
+const fold = s => s.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/(.)\1+/gu, '$1');
+function oneSlip(a, b) {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  if (a.length === b.length) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  return a.length > b.length ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+}
+function typoHit(k, text) {
+  const kw = fold(k.trim());
+  if (kw.length < 5 || /[^\p{L}\p{N}]/u.test(kw)) return false;
+  return (text || '').split(/[^\p{L}\p{N}]+/u).map(fold).some(w => w.length >= 4 && (oneSlip(w, kw) || (w.endsWith('s') && oneSlip(w.slice(0, -1), kw))));
+}
 // A post's own rules decide alone; a post with none falls back to the default rules.
 function ruleFor(S, mediaId, text) {
   const own = S.rules.filter(r => r.media_id && r.media_id === mediaId);
   const pool = own.length ? own : S.rules.filter(r => !r.media_id);
-  return pool.find(r => r.keywords.some(k => kwRe(k).test(text || ''))) || null;
+  return pool.find(r => r.keywords.some(k => kwRe(k).test(text || '')))
+    || pool.find(r => r.keywords.some(k => typoHit(k, text))) || null;
 }
 function linkText(S, rule) {
   const t = rule.message || S.settings.link_text;
@@ -190,15 +206,21 @@ async function intake(S, comments) {
     fresh.push({ c, rule });
   }
   if (!fresh.length) return [];
-  const known = new Set();
+  const known = new Set(), had = new Set(), who = c => `${c.mediaId}|${c.userId || '@' + c.username}`;
   for (let i = 0; i < fresh.length; i += 90) {
     const ids = fresh.slice(i, i + 90).map(f => f.c.id);
     (await q(S, `SELECT comment_id FROM deliveries WHERE comment_id IN (${ids.map(() => '?').join(',')})`, ...ids).all()).results.forEach(r => known.add(r.comment_id));
   }
+  // One opening DM per person per post: a second comment (say "promt", then "Prompt") is left alone.
+  const medias = [...new Set(fresh.filter(f => !known.has(f.c.id)).map(f => f.c.mediaId).filter(Boolean))];
+  for (const m of medias) (await q(S, "SELECT user_id, username FROM deliveries WHERE media_id = ? AND status IN ('new','sending','retry','asked','need_follow','sent')", m).all()).results
+    .forEach(r => { if (r.user_id) had.add(`${m}|${r.user_id}`); if (r.username) had.add(`${m}|@${r.username}`); });
   const now = Date.now(), rows = [];
   for (const { c, rule } of fresh) {
     if (known.has(c.id)) continue;
     known.add(c.id);
+    if (c.mediaId && (had.has(who(c)) || (c.username && had.has(`${c.mediaId}|@${c.username}`)))) { S.log.repeat = (S.log.repeat || 0) + 1; continue; }
+    if (c.mediaId) { had.add(who(c)); if (c.username) had.add(`${c.mediaId}|@${c.username}`); }
     rows.push([c.id, rule.id, c.mediaId || null, c.userId || null, c.username || null, c.text.slice(0, 300), linkText(S, rule),
       rule.require_follow ? 1 : 0, rule.public_reply ? 1 : 0, 'new', c.at || now, now, now]);
   }

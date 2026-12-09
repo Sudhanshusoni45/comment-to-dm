@@ -32,7 +32,7 @@ Why the tap? Instagram only tells an app whether someone follows you after that 
 
 ## What you get
 
-- **Keyword rules** per post, or one **default** rule for every post without its own. Keywords match any case and the plural ("guide", "Guides", "GUIDE please").
+- **Keyword rules** per post, or one **default** rule for every post without its own. Keywords match any case and the plural ("guide", "Guides", "GUIDE please"). Keywords of 5+ letters also forgive a one-letter typo ("promt", "propmt", "promptttt"), and each person gets one DM per post even if they comment twice.
 - **Follow check** with a retry button. If Instagram ever fails to answer, the link is sent anyway rather than leaving someone waiting.
 - **No double messages**: each comment is answered once, and a rule only answers comments made after it was added.
 - **Instant replies** by webhook, plus a check every 2 minutes as a backup (Meta only sends comment webhooks to apps with Advanced Access, so comments come in through the 2-minute check).

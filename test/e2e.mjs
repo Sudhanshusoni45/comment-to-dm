@@ -50,6 +50,10 @@ try {
   r = await call('GET', '/api/match?text=PROMPT!!&post=1801');
   ok(r.j.rule?.id === aId && r.j.dm.startsWith('Here you go 🙌 the guide'), 'match: a reel without a rule uses the default', r);
   ok((await call('GET', '/api/match?text=promptly&post=1801')).j.rule === null, 'match: "promptly" does not count');
+  for (const t of ['promt', 'Propmt', 'PROMPTTTT', 'prompr pls', 'Promts 🙏', 'prommpt'])
+    ok((await call('GET', `/api/match?text=${encodeURIComponent(t)}&post=1801`)).j.rule?.id === aId, `match: typo "${t}" still counts`);
+  for (const t of ['promo', 'prom', 'romp', 'prompted'])
+    ok((await call('GET', `/api/match?text=${encodeURIComponent(t)}&post=1801`)).j.rule === null, `match: "${t}" does not count`);
   r = await call('GET', '/api/posts');
   ok(r.j.length === 3 && r.j[1].rules[0].startsWith(`#${bId}`) && r.j[0].rules[0].includes('(default)'), 'posts list shows which rule answers each', r);
 
@@ -68,6 +72,9 @@ try {
   ok(l.replies.length === 3, 'run: 3 public "check your DMs" replies', l.replies);
   await call('POST', '/api/run');
   ok((await log()).sent.length === 3, 'a second run sends nothing twice');
+  await ctl('/_comment', { media: '1801', user: 'A', text: 'promt' });
+  await call('POST', '/api/run');
+  ok((await log()).sent.length === 3, 'the same person commenting again on that reel gets no second DM');
 
   // ——— A taps (webhook), doesn't follow → asked to follow; follows and taps again → link
   await sleep(1100);
